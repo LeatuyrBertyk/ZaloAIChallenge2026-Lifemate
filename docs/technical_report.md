@@ -1,4 +1,4 @@
-# Technical Report — Zalo AI Challenge 2026: LifeMate
+# Technical report — Zalo AI Challenge 2026: LifeMate
 
 **Team:** `AIO_HacDaiBangBang`
 
@@ -6,29 +6,29 @@ This document details the solution architecture, model parameter budget, guardra
 
 ---
 
-## 1. Solution Architecture
+## 1. Solution architecture
 
 The **LifeMate** task requires converting multi-regional spoken Vietnamese commands (North, Central, and South accents, often code-switching with English terms, spoken email addresses, flight/train codes, or stock tickers) into exact `tool_calls` sequences against a simulated `ToolEnv`, achieving exact `state_hash` alignment under a strict `< 6.0B` parameter budget and `< 30s/sample` latency target.
 
 Our pipeline consists of two tightly coupled stages:
 
-### Stage 1 — Multi-Dialect Dual-ASR & Phonetic Normalization (`lifemate/asr.py`)
+### Stage 1 — Multi-dialect Dual-ASR and phonetic normalization (`lifemate/asr.py`)
 - **Complementary Dual-ASR Ensemble:**
   - **Primary ASR (`openai/whisper-large-v3-turbo`, fine-tuned):** Strong on English code-switching (`check-in`, `playlist`, `book`, `COD`), flight/train identifiers (`RV`, `SE`), and stock tickers (`FPT`, `VCB`), guided by a dynamic `initial_prompt` built from `context.installed_apps`.
   - **Secondary ASR (`vinai/PhoWhisper-medium`, fine-tuned):** Specialized for Vietnamese diacritics, tones, and regional pronunciation across North, Central, and South dialects.
 - **Spoken Entity Normalization (`clean_asr_text`):** Automatically strips common Whisper YouTube-subtitle hallucinations, collapses token/phrase repetition loops, and normalizes spoken Vietnamese email addresses (e.g., `"finance a còng example chấm test"` → `finance@example.test`, `"logistics a còng example chấm test"` → `logistics@example.test`, `"legal a còng example chấm test"` → `legal@example.test`).
 - **Long Multi-Turn Context Preservation:** Transcribes up to `30` historical user audio turns (`max_history_user_audios=30`), preserving needle-in-a-haystack references across 18–24 turn conversations.
 
-### Stage 2 — Catalog-Driven Multi-Step Tool-Calling Agent (`lifemate/agent.py`, `lifemate/prompting.py`)
+### Stage 2 — Catalog-driven multi-step tool-calling agent (`lifemate/agent.py`, `lifemate/prompting.py`)
 - **Backbone LLM:** `Qwen/Qwen3-4B-Instruct-2507` fine-tuned via **PureLoRA** on multi-turn tool-calling trajectories and merged into a standalone `4.022B` model with `max_position_embeddings = 16384`.
 - **Dual-Hypothesis Prompting:** Both ASR hypotheses (`[Bản nghe ASR 1]` and `[Bản nghe ASR 2]`) are passed to the LLM so the agent can cross-check uncertain names or terms against actual `[READ]` tool outputs.
 - **Temporal Anchor Table (`format_temporal_anchor`):** Injects explicit weekday-to-date lookup tables for the current week, next week, and the next 7 days to eliminate relative-date reasoning errors.
 
 ---
 
-## 2. Model Specifications & Parameter Budget
+## 2. Model specifications and parameter budget
 
-| Component | Base Model | Packaged Checkpoint | Parameters | Max Context |
+| Component | Base model | Packaged checkpoint | Parameters | Max context |
 | :--- | :--- | :--- | :---: | :---: |
 | **ASR 1 (Primary)** | `openai/whisper-large-v3-turbo` | `saved_models/asr_turbo_ft_v1` | `0.809B` | `448` tokens |
 | **ASR 2 (Secondary)** | `vinai/PhoWhisper-medium` | `saved_models/asr_pho_ft_v1` | `0.769B` | `448` tokens |
@@ -41,7 +41,7 @@ Our pipeline consists of two tightly coupled stages:
 
 ---
 
-## 3. Tool-Calling Runtime & Precision-Safe Guardrails
+## 3. Tool-calling runtime and precision-safe guardrails
 
 Every tool proposal from the LLM passes through a precision-focused guardrail stack before touching `ToolEnv`:
 
@@ -66,27 +66,27 @@ Every tool proposal from the LLM passes through a precision-focused guardrail st
 
 ---
 
-## 4. Data Generation & Training Pipeline
+## 4. Data generation and training pipeline
 
 All training, data synthesis, and packaging code is organized under `scripts/`:
 
-### 4.1. Stratified Splits & Dual-ASR Fine-Tuning
+### 4.1. Stratified splits and Dual-ASR fine-tuning
 - **Deterministic Split (`scripts/data/make_splits.py`):** Splits `train.jsonl` (1,545 samples) into `train_split.jsonl` (1,295 samples) and `val_split.jsonl` (250 samples) with `seed=42`, holding out 3 train-only apps (`library`, `robot_vacuum`, `bike_rental`) to simulate unseen zero-shot apps alongside proportionally stratified seen-app behavioral categories.
 - **ASR Fine-Tuning (`scripts/training/finetune_asr.py`):** Plain PyTorch fine-tuning loop over labeled training utterances (final turns + user history turns):
   - `openai/whisper-large-v3-turbo` → `saved_models/asr_turbo_ft_v1` (Val WER reduced to `11.06%`).
   - `vinai/PhoWhisper-medium` → `saved_models/asr_pho_ft_v1` (Val WER reduced to `11.03%`).
 
-### 4.2. Multi-Source SFT Data Synthesis
+### 4.2. Multi-source SFT data synthesis
 1. **Source A (`scripts/data/extract_history_data.py`):** Extracts standalone multi-turn samples from `(user, assistant)` pairs inside `train.jsonl` conversation histories.
 2. **Source B (`scripts/data/generate_simulator_data.py`):** Python grammar generator covering 37 diverse multi-app templates for the 11 unseen apps introduced in `public_test`, verified 100% through `zaic_tools.Simulator`.
 3. **Source C (`scripts/data/paraphrase_with_llm.py`):** Optional LLM-based regional Vietnamese paraphrasing (North/Central/South dialects) guarded by `rewrite_is_safe` to guarantee exact preservation of numbers, quoted spans, and proper nouns.
 4. **Focused v8 SFT Assembly (`scripts/data/build_sft_dataset.py`):** Combines gold training trajectories, Dual-ASR noise augmentation, Recovery Training trajectories (`_supervise=False` on injected search/`x-ref` errors, `_supervise=True` on recovery actions), and Simulator-verified unseen-app scenarios.
 
-### 4.3. PureLoRA SFT & Offline Packaging
+### 4.3. PureLoRA SFT and offline packaging
 - **Training (`scripts/training/train_sft_lora.py`):** Trains `Qwen/Qwen3-4B-Instruct-2507` using `PureLoRA` (`r=16`, `lora_alpha=32`, `lr=1.5e-4`, `seed=42`), computing sparse `lm_head` logits only on supervised assistant tokens with `free_text_weight=0.3` on verbose free-text fields and `1.0` on tool names, IDs, dates/numbers, JSON syntax, and stop tokens.
 - **Packaging (`scripts/packaging/prepare_docker_models.py`):** Merges `pure_lora_weights.pt` shard-by-shard into `saved_models/qwen3_4b_sft_merged` (~3.8 GB peak RAM), enforces `max_position_embeddings = 16384`, and writes `saved_models/model_manifest.json`.
 
-### 4.4. Single-Command Reproduction
+### 4.4. Single-command reproduction
 ```bash
 export DATA_ROOT=/path/to/train+public_test
 bash scripts/train_all.sh
@@ -94,7 +94,7 @@ bash scripts/train_all.sh
 
 ---
 
-## 5. Reproducibility & Experimental Outcomes
+## 5. Reproducibility and experimental outcomes
 
 - **Determinism:** All training and inference routines fix `seed=42` (`random`, `numpy`, `torch`, `torch.cuda`, `PYTHONHASHSEED=42`, `CUBLAS_WORKSPACE_CONFIG=:4096:8`) and use deterministic decoding (ASR `beam_size=5, temperature=0.0, do_sample=False`; LLM greedy decoding `do_sample=False`).
 - **Leaderboard Results:**
