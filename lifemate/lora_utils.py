@@ -1,4 +1,4 @@
-"""Pure-PyTorch LoRA Engine (Zero dependency on `peft` — immune to `transformers 5.x` / Python 3.13 dispatcher bugs).
+"""Pure-PyTorch LoRA Engine (Zero dependency on `peft` - immune to `transformers 5.x` / Python 3.13 dispatcher bugs).
 
 Provides:
 - `PureLoRALinear`: Drop-in `nn.Module` replacement for `nn.Linear` with `float32` master LoRA parameters

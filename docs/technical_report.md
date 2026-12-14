@@ -1,4 +1,4 @@
-# Technical report — Zalo AI Challenge 2026: LifeMate
+# Technical report - Zalo AI Challenge 2026: LifeMate
 
 **Team:** `AIO_HacDaiBangBang`
 
@@ -12,14 +12,14 @@ The **LifeMate** task requires converting multi-regional spoken Vietnamese comma
 
 Our pipeline consists of two tightly coupled stages:
 
-### Stage 1 — Multi-dialect Dual-ASR and phonetic normalization (`lifemate/asr.py`)
+### Stage 1 - Multi-dialect Dual-ASR and phonetic normalization (`lifemate/asr.py`)
 - **Complementary Dual-ASR Ensemble:**
   - **Primary ASR (`openai/whisper-large-v3-turbo`, fine-tuned):** Strong on English code-switching (`check-in`, `playlist`, `book`, `COD`), flight/train identifiers (`RV`, `SE`), and stock tickers (`FPT`, `VCB`), guided by a dynamic `initial_prompt` built from `context.installed_apps`.
   - **Secondary ASR (`vinai/PhoWhisper-medium`, fine-tuned):** Specialized for Vietnamese diacritics, tones, and regional pronunciation across North, Central, and South dialects.
 - **Spoken Entity Normalization (`clean_asr_text`):** Automatically strips common Whisper YouTube-subtitle hallucinations, collapses token/phrase repetition loops, and normalizes spoken Vietnamese email addresses (e.g., `"finance a còng example chấm test"` → `finance@example.test`, `"logistics a còng example chấm test"` → `logistics@example.test`, `"legal a còng example chấm test"` → `legal@example.test`).
-- **Long Multi-Turn Context Preservation:** Transcribes up to `30` historical user audio turns (`max_history_user_audios=30`), preserving needle-in-a-haystack references across 18–24 turn conversations.
+- **Long multi-turn context preservation:** Transcribes up to `30` historical user audio turns (`max_history_user_audios=30`), preserving needle-in-a-haystack references across 18-24 turn conversations.
 
-### Stage 2 — Catalog-driven multi-step tool-calling agent (`lifemate/agent.py`, `lifemate/prompting.py`)
+### Stage 2 - Catalog-driven multi-step tool-calling agent (`lifemate/agent.py`, `lifemate/prompting.py`)
 - **Backbone LLM:** `Qwen/Qwen3-4B-Instruct-2507` fine-tuned via **PureLoRA** on multi-turn tool-calling trajectories and merged into a standalone `4.022B` model with `max_position_embeddings = 16384`.
 - **Dual-Hypothesis Prompting:** Both ASR hypotheses (`[Bản nghe ASR 1]` and `[Bản nghe ASR 2]`) are passed to the LLM so the agent can cross-check uncertain names or terms against actual `[READ]` tool outputs.
 - **Temporal Anchor Table (`format_temporal_anchor`):** Injects explicit weekday-to-date lookup tables for the current week, next week, and the next 7 days to eliminate relative-date reasoning errors.

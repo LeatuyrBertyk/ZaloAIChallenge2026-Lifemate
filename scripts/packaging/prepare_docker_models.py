@@ -1,4 +1,4 @@
-"""Prepare `saved_models/` for 100% Offline Docker Submission (ZAC 2026 LifeMate — AIO_HacDaiBangBang).
+"""Prepare `saved_models/` for 100% Offline Docker Submission (ZAC 2026 LifeMate - AIO_HacDaiBangBang).
 
 Uses low-RAM shard-by-shard `.safetensors` in-place merging (~3.8 GB peak RAM, < 15s on CPU):
 1. Ensures `saved_models/asr_turbo_ft_v1` (0.809B) and `saved_models/asr_pho_ft_v1` (0.769B) are in place.

@@ -1,4 +1,4 @@
-"""Multi-Step Tool-Calling Agent Runtime v5.0 — Precision-Safe Guardrails, Catalog-Driven Sanitizer, Context & Time Budgets.
+"""Multi-Step Tool-Calling Agent Runtime v5.0 - Precision-Safe Guardrails, Catalog-Driven Sanitizer, Context & Time Budgets.
 
 v5 changes (validated via offline oracle replay against gold tool trajectories):
 - Sanitizer is driven by the catalog instead of a hard-coded list: drops unknown keys / empty values, coerces types

@@ -1,4 +1,4 @@
-"""ASR Engine v4.0 for ZAC 2026 LifeMate — High-Accuracy Beam-5 Dual-ASR
+"""ASR Engine v4.0 for ZAC 2026 LifeMate - High-Accuracy Beam-5 Dual-ASR
 (Whisper-large-v3-turbo 0.81B + PhoWhisper-medium 0.77B -> Total w/ Qwen3-4B = 5.60B < 6.0B).
 
 Key Upgrades in v4.0:
@@ -397,7 +397,7 @@ class ASREngine:
         return existing
 
     def transcribe_sample(self, sample: dict, split_dir: Path, history_dual: bool = False) -> dict[str, dict[str, str]]:
-        """history_dual=False (default v5): history turns use the primary model only — the prompt shows a single
+        """history_dual=False (default v5): history turns use the primary model only - the prompt shows a single
         transcript for history (same as the SFT data) and it saves ~40% ASR time on long conversations."""
         result: dict[str, dict[str, str]] = {}
 

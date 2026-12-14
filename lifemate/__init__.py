@@ -1,4 +1,4 @@
-"""Zalo AI Challenge 2026 — LifeMate Voice-to-Action Agentic AI Package.
+"""Zalo AI Challenge 2026 - LifeMate Voice-to-Action Agentic AI Package.
 
 Core runtime modules:
 - `lifemate.asr`: Dual-ASR engine (Whisper-large-v3-turbo + PhoWhisper-medium) with transcript healing.

@@ -1,7 +1,7 @@
-# Zalo AI Challenge 2026 — LifeMate: Voice-to-action agentic AI
+# Zalo AI Challenge 2026 - LifeMate: Voice-to-action agentic AI
 
 **Team:** `AIO_HacDaiBangBang`  
-**Track:** LifeMate — Vietnamese voice-to-action multi-step tool-calling agent  
+**Track:** LifeMate - Vietnamese voice-to-action multi-step tool-calling agent  
 **Model budget:** `5.600B` total parameters (`< 6.0B` limit) | `16,384` max context tokens | `100%` deterministic decoding
 
 ---
@@ -13,15 +13,15 @@
 | **Public test** | **59.93000** | Dual-ASR (`Whisper-v3-turbo FT` + `PhoWhisper-medium FT`) + `Qwen3-4B-Instruct` PureLoRA v8 |
 | **Private test** | **48.3800** | Evaluated under identical offline model weights and runtime guardrails |
 
-> **A note from the team:** Although our final leaderboard accuracy (`59.93000` Public / `48.3800` Private) is modest and reflects the genuine difficulty of generalizing a compact `< 6B` voice-to-action agent to unseen private-test distributions and dialects, our team gave this competition our absolute best effort. Every component—from dual Vietnamese ASR fine-tuning and simulator-verified synthetic trajectory generation to Pure-PyTorch LoRA training with token-level loss weighting and precision-safe runtime guardrails—was engineered, tested, and iterated carefully within strict compute and parameter budgets. We share this repository cleanly documented as both a record of our work and a practical reference for building compact, deterministic voice-driven tool-calling agents in Vietnamese.
+> **A note from the team:** Although our final leaderboard accuracy (`59.93000` Public / `48.3800` Private) is modest and reflects the genuine difficulty of generalizing a compact `< 6B` voice-to-action agent to unseen private-test distributions and dialects, our team gave this competition our absolute best effort. Every component - from dual Vietnamese ASR fine-tuning and simulator-verified synthetic trajectory generation to Pure-PyTorch LoRA training with token-level loss weighting and precision-safe runtime guardrails - was engineered, tested, and iterated carefully within strict compute and parameter budgets. We share this repository cleanly documented as both a record of our work and a practical reference for building compact, deterministic voice-driven tool-calling agents in Vietnamese.
 
 ---
 
 ## Problem statement
 
-Voice is becoming the main way people talk to machines. The next generation of devices - smart speakers, in-car assistants, smart TVs, earbuds, watches, home robots - will have small screens or none at all, yet they will connect to the same apps and services people already rely on. A parent tells the living-room speaker to cool the house before leaving the office; a driver asks the car to pay the electricity bill; an office worker tells their earbuds to book a ride home after a late meeting; a shop owner asks the kitchen speaker to order lunch for the staff; a grandparent who never learned to use apps asks the TV to set a reminder to take medicine. On a phone, each of these tasks takes many taps across several apps; on a screenless device, it is only possible if the assistant can act on its own — yet today’s voice assistants mostly answer questions rather than act. What people want is to simply say it in plain Vietnamese — “Tôi sắp về nhà, bật điều hòa phòng khách và đặt xe đón tôi”, “Chuyển cho mẹ 500 nghìn”, “Tắt hết đèn tầng một”, “Nhắc tôi họp lúc ba giờ chiều mai” — and have it done.
+Voice is becoming the main way people talk to machines. The next generation of devices - smart speakers, in-car assistants, smart TVs, earbuds, watches, home robots - will have small screens or none at all, yet they will connect to the same apps and services people already rely on. A parent tells the living-room speaker to cool the house before leaving the office; a driver asks the car to pay the electricity bill; an office worker tells their earbuds to book a ride home after a late meeting; a shop owner asks the kitchen speaker to order lunch for the staff; a grandparent who never learned to use apps asks the TV to set a reminder to take medicine. On a phone, each of these tasks takes many taps across several apps; on a screenless device, it is only possible if the assistant can act on its own - yet today’s voice assistants mostly answer questions rather than act. What people want is to simply say it in plain Vietnamese - “Tôi sắp về nhà, bật điều hòa phòng khách và đặt xe đón tôi”, “Chuyển cho mẹ 500 nghìn”, “Tắt hết đèn tầng một”, “Nhắc tôi họp lúc ba giờ chiều mai” - and have it done.
 
-LifeMate challenges you to build an AI agent that turns spoken Vietnamese requests into actions: given an audio request, the user’s context and the apps and services connected to the device, the agent plans the steps, calls the right tools with the right arguments and leaves every app in the state the user asked for — or asks for the missing information when the request is incomplete, and takes no action when no installed app can handle it. The agent is judged on what it does, not what it says. The competition data is anchored in everyday Vietnamese digital life - smart home, banking, ride-hailing, food delivery, email - with requests spoken in synthetic and real voices from the North, Central and South regions, but the capability you build is general: voice-driven, multi-step tool use by an AI agent that can run on any device, from phones to smart speakers to cars.
+LifeMate challenges you to build an AI agent that turns spoken Vietnamese requests into actions: given an audio request, the user’s context and the apps and services connected to the device, the agent plans the steps, calls the right tools with the right arguments and leaves every app in the state the user asked for - or asks for the missing information when the request is incomplete, and takes no action when no installed app can handle it. The agent is judged on what it does, not what it says. The competition data is anchored in everyday Vietnamese digital life - smart home, banking, ride-hailing, food delivery, email - with requests spoken in synthetic and real voices from the North, Central and South regions, but the capability you build is general: voice-driven, multi-step tool use by an AI agent that can run on any device, from phones to smart speakers to cars.
 
 ### Input
 - **A spoken request:** an audio file with the user’s latest request in Vietnamese, possibly mixed with common English words.
@@ -65,8 +65,8 @@ Audio (.wav) + History + Context + Installed App Catalog
                          ▼
 ┌──────────────────────────────────────────────────────────┐
 │ Stage 1: Dual-ASR & phonetic post-processing             │
-│  • Whisper-large-v3-turbo FT (0.809B) — code-switching   │
-│  • PhoWhisper-medium FT      (0.769B) — regional accents │
+│  • Whisper-large-v3-turbo FT (0.809B) - code-switching   │
+│  • PhoWhisper-medium FT      (0.769B) - regional accents │
 │  • Hallucination removal & spoken email normalization    │
 └──────────────────────────────────────────────────────────┘
                          │  Dual hypotheses + temporal table
@@ -159,9 +159,9 @@ Our team ran our evaluation and `private_test` inference directly on Google Cola
 1. Place your dataset archive (`private_test.zip`) and fine-tuned checkpoints (`asr_turbo_ft_v1`, `asr_pho_ft_v1`, `qwen3_4b_sft_lora_v8`) in your Google Drive folder (`MyDrive/ZaloAI2026` or `MyDrive/ZaloAI2026_outputs_v8`).
 2. Open [https://colab.research.google.com](https://colab.research.google.com) in a web browser and upload [notebooks/run_private_test_colab.ipynb](notebooks/run_private_test_colab.ipynb) via **File → Upload notebook**.
 3. Select a GPU runtime (`T4`, `L4`, or `A100`) and run the three cells in order (**Runtime → Run all**):
-   - **Cell 1 — Setup:** mounts Google Drive, syncs the repository, extracts `private_test.zip`, installs dependencies, and auto-detects GPU dtype and time budget.
-   - **Cell 2 — Dual-ASR pre-pass:** transcribes all `.wav` audio files with `Whisper-large-v3-turbo FT` + `PhoWhisper-medium FT` and saves a reusable transcript cache to Google Drive.
-   - **Cell 3 — Agent inference and validation:** loads `Qwen3-4B-Instruct-2507` + PureLoRA weights, runs the multi-step agent with `--resume` support, writes `submission.jsonl`, and validates it with `zaic_tools`.
+   - **Cell 1 - Setup:** mounts Google Drive, syncs the repository, extracts `private_test.zip`, installs dependencies, and auto-detects GPU dtype and time budget.
+   - **Cell 2 - Dual-ASR pre-pass:** transcribes all `.wav` audio files with `Whisper-large-v3-turbo FT` + `PhoWhisper-medium FT` and saves a reusable transcript cache to Google Drive.
+   - **Cell 3 - Agent inference and validation:** loads `Qwen3-4B-Instruct-2507` + PureLoRA weights, runs the multi-step agent with `--resume` support, writes `submission.jsonl`, and validates it with `zaic_tools`.
 
 You can also run the training scripts in `scripts/` inside a Colab notebook cell using `!python3 -X utf8 scripts/...` if you do not have a local GPU.
 
