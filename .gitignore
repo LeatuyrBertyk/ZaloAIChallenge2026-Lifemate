@@ -23,13 +23,13 @@ env/
 .DS_Store
 
 # Competition datasets, caches, outputs & model checkpoints
-train+public_test/
-private_test/
-data/
-outputs/
-saved_models/
-checkpoints/
-result/
+/train+public_test/
+/private_test/
+/data/
+/outputs/
+/saved_models/
+/checkpoints/
+/result/
 *.wav
 *.mp3
 *.flac
