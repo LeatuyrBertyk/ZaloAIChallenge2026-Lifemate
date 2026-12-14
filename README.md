@@ -152,14 +152,39 @@ ZaloAIChallenge-Lifemate/
 
 You can run the solution either **directly in Google Colab via our notebook** (the exact workflow our team used to run evaluation and generate our `private_test` submission) or **locally via CLI scripts**.
 
+### Step 0: Download datasets and `zaic_tools`
+
+The official competition datasets (`train`, `public_test`, `private_test`) and the official simulator/validator package (`zaic_tools`) are **not included in this repository** due to dataset size and competition data distribution rules.
+
+1. Download the official `train`, `public_test`, and `private_test` archives from the Zalo AI Challenge 2026 portal:
+   - [https://challenge.zalo.ai/portal/lifemate](https://challenge.zalo.ai/portal/lifemate)
+2. Note that **`zaic_tools` is bundled directly inside each official split folder** (`train/zaic_tools/`, `public_test/zaic_tools/`, and `private_test/zaic_tools/`), so no separate installation of `zaic_tools` is needed once the archives are downloaded and extracted.
+
 ### Option 1: Run via Google Colab notebook (used by our team)
 
-Our team ran our evaluation and `private_test` inference directly on Google Colab using [notebooks/run_private_test_colab.ipynb](notebooks/run_private_test_colab.ipynb), which requires no local GPU setup:
+Our team ran our evaluation and `private_test` inference directly on Google Colab using [notebooks/run_private_test_colab.ipynb](notebooks/run_private_test_colab.ipynb), which requires no local GPU setup.
 
-1. Place your dataset archive (`private_test.zip`) and fine-tuned checkpoints (`asr_turbo_ft_v1`, `asr_pho_ft_v1`, `qwen3_4b_sft_lora_v8`) in your Google Drive folder (`MyDrive/ZaloAI2026` or `MyDrive/ZaloAI2026_outputs_v8`).
-2. Open [https://colab.research.google.com](https://colab.research.google.com) in a web browser and upload [notebooks/run_private_test_colab.ipynb](notebooks/run_private_test_colab.ipynb) via **File → Upload notebook**.
-3. Select a GPU runtime (`T4`, `L4`, or `A100`) and run the three cells in order (**Runtime → Run all**):
-   - **Cell 1 - Setup:** mounts Google Drive, syncs the repository, extracts `private_test.zip`, installs dependencies, and auto-detects GPU dtype and time budget.
+#### 1. Upload data and checkpoints to Google Drive
+Open [Google Drive](https://drive.google.com) in your browser (or use Google Drive for Desktop), create a folder named `ZaloAI2026` inside **My Drive**, and upload the official archives from the portal along with your trained checkpoints using the layout below:
+
+```text
+MyDrive/
+├── ZaloAI2026/
+│   ├── private_test.zip            # Official private_test archive from challenge.zalo.ai/portal/lifemate
+│   ├── train+public_test/          # Official train/ & public_test/ folders (includes zaic_tools; needed if training on Colab)
+│   ├── asr_turbo_ft_v1/            # Fine-tuned Whisper-large-v3-turbo checkpoint
+│   └── asr_pho_ft_v1/              # Fine-tuned PhoWhisper-medium checkpoint
+└── ZaloAI2026_outputs_v8/
+    └── qwen3_4b_sft_lora_v8/       # Trained PureLoRA adapter (outputs, ASR cache & submission.jsonl are saved here)
+```
+
+> **Tip:** Upload `private_test.zip` as a single `.zip` archive (instead of uploading thousands of `.wav` files individually) - it uploads much faster and Cell 1 automatically locates and extracts it into local Colab storage (`/content/private_data`). You can place `private_test.zip` in `MyDrive/`, `MyDrive/ZaloAI2026/`, or `MyDrive/ZaloAI2026_outputs_v8/`.
+
+#### 2. Run the notebook on Google Colab
+1. Open [https://colab.research.google.com](https://colab.research.google.com) in a web browser and upload [notebooks/run_private_test_colab.ipynb](notebooks/run_private_test_colab.ipynb) via **File -> Upload notebook**.
+2. Select a GPU runtime (`T4`, `L4`, or `A100`) via **Runtime -> Change runtime type**.
+3. Run all three cells in order (**Runtime -> Run all**):
+   - **Cell 1 - Setup:** mounts Google Drive, syncs the repository, auto-locates and extracts `private_test.zip` (including `zaic_tools`), installs dependencies, and sets GPU dtype and time budget.
    - **Cell 2 - Dual-ASR pre-pass:** transcribes all `.wav` audio files with `Whisper-large-v3-turbo FT` + `PhoWhisper-medium FT` and saves a reusable transcript cache to Google Drive.
    - **Cell 3 - Agent inference and validation:** loads `Qwen3-4B-Instruct-2507` + PureLoRA weights, runs the multi-step agent with `--resume` support, writes `submission.jsonl`, and validates it with `zaic_tools`.
 
