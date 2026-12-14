@@ -1,0 +1,47 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Competition datasets, caches, outputs & model checkpoints
+train+public_test/
+private_test/
+data/
+outputs/
+saved_models/
+checkpoints/
+result/
+*.wav
+*.mp3
+*.flac
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+submission*.jsonl
+timing_*.jsonl
+*asr*cache*.json
+
+# Environment secrets
+.env
+.env.local

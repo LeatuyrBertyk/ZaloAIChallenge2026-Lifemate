@@ -1,0 +1,26 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+# Core inference and training dependencies for ZAC 2026 LifeMate
+# Designed for SLM < 6B parameter budget (CUDA 12.8+ / RTX 5090 compatible)
+torch>=2.6.0
+transformers>=4.51.0
+accelerate>=0.34.0
+safetensors>=0.4.5
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+
+# Audio processing & ASR
+soundfile>=0.12.1
+librosa>=0.10.2
+scipy>=1.11.0
+numpy>=1.26.0
+faster-whisper>=1.1.0
+
+# Fine-tuning & evaluation utilities
+peft>=0.13.0
+datasets>=3.0.0
+jiwer>=3.0.4
+
+# Notebook runtime for timing and interactive evaluation
+jupyterlab>=4.0.0
+ipykernel>=6.29.0
